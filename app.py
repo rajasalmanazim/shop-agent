@@ -1,7 +1,9 @@
 import html
+import pandas as pd
 import streamlit as st
 import agent
 import tools
+
 st.set_page_config(page_title="Shop Order Agent", page_icon="🛒", layout="wide")
 
 st.markdown("""
@@ -72,12 +74,13 @@ with left:
 
 with right:
     st.subheader("📥 Incoming orders")
-    st.code(open("data/orders.txt").read())
+    st.code(open(tools.ORDERS).read())
+
     st.subheader("📦 Stock")
-    import pandas as pd
-    st.dataframe(pd.read_csv("data/stock.csv"), use_container_width=True, hide_index=True)
+    st.dataframe(pd.read_csv(tools.STOCK), use_container_width=True, hide_index=True)
+
     st.subheader("✉️ Saved drafts")
     try:
-        st.code(open("data/drafts.txt").read())
+        st.code(open(tools.DRAFTS).read())
     except FileNotFoundError:
         st.caption("No drafts yet.")
