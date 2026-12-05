@@ -1,0 +1,2 @@
+Order 1 from Ali (03001234567): 2 milk, 1 bread
+Order 2 from Sara (03111234567): 3 eggs_dozen, 2 rice_1kg
