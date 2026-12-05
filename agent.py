@@ -1,4 +1,4 @@
-import os, re, json
+import os, json
 from dotenv import load_dotenv
 from openai import OpenAI
 from tools import TOOLS, NEEDS_APPROVAL
@@ -15,7 +15,7 @@ Tools:
 - check_stock(item)
 - save_draft(customer, message)
 - update_stock(item, quantity)
-Reply with ONLY JSON, one step at a time:
+Reply with exactly ONE JSON object per message, never more than one, and no other text:
 {"thought": "...", "tool": "tool_name", "args": {...}}
 When all orders are done:
 {"thought": "...", "tool": "finish", "args": {"summary": "..."}}"""
@@ -48,9 +48,12 @@ def new_state():
 def _ask_llm(messages):
     client = OpenAI(api_key=get_key(), base_url="https://api.groq.com/openai/v1")
     r = client.chat.completions.create(model=MODEL, messages=messages, temperature=0)
-    text = r.choices[0].message.content
-    m = re.search(r"\{.*\}", text, re.S)
-    return json.loads(m.group(0))
+    text = r.choices[0].message.content or ""
+    start = text.find("{")
+    if start == -1:
+        raise ValueError("No JSON found in reply")
+    obj, _ = json.JSONDecoder().raw_decode(text[start:])
+    return obj
 
 
 def _run_tool(state, tool, args):
@@ -76,7 +79,7 @@ def step(state):
     except Exception as e:
         state["log"].append({"type": "error", "text": f"Bad LLM output: {e}"})
         state["messages"].append(
-            {"role": "user", "content": "Invalid JSON. Reply with ONLY the JSON object."}
+            {"role": "user", "content": "Invalid JSON. Reply with ONLY one JSON object."}
         )
         return
 
