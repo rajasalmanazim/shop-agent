@@ -4,7 +4,7 @@ from openai import OpenAI
 from tools import TOOLS, NEEDS_APPROVAL
 
 load_dotenv()
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
 MAX_STEPS = 15
 
 SYSTEM = """You are a shop order assistant. Goal: process every order in orders.txt.
